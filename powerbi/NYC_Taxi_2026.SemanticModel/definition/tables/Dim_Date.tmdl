@@ -1,0 +1,125 @@
+table Dim_Date
+	lineageTag: 57de22ab-ad6f-5db5-bfb1-dd61a88e3d62
+	dataCategory: Time
+
+	column pickup_date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: ddfeec49-b918-5498-8ece-0c6222ab3570
+		summarizeBy: none
+		sourceColumn: pickup_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d71ef24-88a6-51df-96d9-0b0c3fe9c6e4
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: ab399396-2b6d-5c9e-9203-7770312d7045
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 90518182-08a2-5a3f-abca-c497713bb43d
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c047ffbd-5dbe-53a5-8aff-ee18e643826e
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column mois_fr
+		dataType: string
+		lineageTag: 6a75fa8c-c35a-5ef8-97a3-b00d6dca8eb9
+		summarizeBy: none
+		sourceColumn: mois_fr
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: bc422e4e-05d7-5e2e-b7f4-dfd1967432de
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column jour_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8bfd6b2-f5e9-5b74-a4dc-26e4fd316a16
+		summarizeBy: none
+		sourceColumn: jour_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column jour_fr
+		dataType: string
+		lineageTag: 5348ab9b-bec4-5e1d-beec-6ff3a103d8f8
+		summarizeBy: none
+		sourceColumn: jour_fr
+		sortByColumn: jour_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2ec338c5-1384-5f80-a441-59470a861cf4
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column type_jour
+		dataType: string
+		lineageTag: 13e9158d-da68-57e7-bd03-cc27d2d187ee
+		summarizeBy: none
+		sourceColumn: type_jour
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadGold("Dim_Date"),
+				    Types = Table.TransformColumnTypes(Source, {{"pickup_date", type date}, {"date_key", Int64.Type}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month", Int64.Type}, {"day", Int64.Type}, {"is_weekend", Int64.Type}}),
+				    // Spark a écrit les noms de mois/jours en anglais : on les recalcule en français
+				    SansAnglais = Table.RemoveColumns(Types, {"month_name", "day_name", "day_of_week"}),
+				    Mois = Table.AddColumn(SansAnglais, "mois_fr", each Text.Proper(Date.MonthName([pickup_date], "fr-FR")), type text),
+				    Jour = Table.AddColumn(Mois, "jour_fr", each Text.Proper(Date.DayOfWeekName([pickup_date], "fr-FR")), type text),
+				    JourNum = Table.AddColumn(Jour, "jour_num", each Date.DayOfWeek([pickup_date], Day.Monday) + 1, Int64.Type),
+				    TypeJour = Table.AddColumn(JourNum, "type_jour", each if [is_weekend] = 1 then "Week-end" else "Semaine", type text),
+				    Tri = Table.Sort(TypeJour, {{"pickup_date", Order.Ascending}})
+				in
+				    Tri
+
+	annotation PBI_ResultType = Table
+
