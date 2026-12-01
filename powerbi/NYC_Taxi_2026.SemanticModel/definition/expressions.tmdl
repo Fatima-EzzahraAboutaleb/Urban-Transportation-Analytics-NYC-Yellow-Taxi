@@ -1,0 +1,19 @@
+/// Dossier racine de la couche Gold produite par Spark (notebook 03).
+expression GoldPath = "C:\spark_data\gold\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4a29e443-f57c-561e-ad5e-ef378601014b
+
+	annotation PBI_ResultType = Text
+
+/// Charge un dossier Parquet écrit par Spark (part-*.parquet) et combine les fichiers.
+expression fnLoadGold =
+		(tableName as text) as table =>
+		let
+		    Source   = Folder.Files(GoldPath & tableName),
+		    Parquets = Table.SelectRows(Source, each [Extension] = ".parquet"),
+		    Combined = Table.Combine(List.Transform(Parquets[Content], each Parquet.Document(_)))
+		in
+		    Combined
+	lineageTag: 1a9fc8ec-c44c-5c16-8a10-9dfce85042ac
+
+	annotation PBI_ResultType = Function
+

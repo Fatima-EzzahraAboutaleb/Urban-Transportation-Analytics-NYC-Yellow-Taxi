@@ -1,0 +1,111 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "p1_donut_paiement",
+  "position": {
+    "x": 850,
+    "y": 188,
+    "z": 12000,
+    "height": 262,
+    "width": 420,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Payment"
+                    }
+                  },
+                  "Property": "libelle_paiement"
+                }
+              },
+              "queryRef": "Dim_Payment.libelle_paiement",
+              "nativeQueryRef": "libelle_paiement",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Nombre de Courses"
+                }
+              },
+              "queryRef": "_Mesures.Nombre de Courses",
+              "nativeQueryRef": "Nombre de Courses"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Répartition des courses par mode de paiement'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "fe5f8188ec3a1f27a1be",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Payment"
+              }
+            },
+            "Property": "libelle_paiement"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "7b1d62b529f72ac6b334",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Nombre de Courses"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
