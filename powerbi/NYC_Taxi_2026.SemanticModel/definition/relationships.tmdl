@@ -1,0 +1,17 @@
+relationship 9a711e5f-9eb8-5371-9db9-9c58f70eedf7
+	fromColumn: Fact_Trips.date_key
+	toColumn: Dim_Date.date_key
+
+relationship 216fde77-aad0-527f-bcd6-dd1cba9a0bba
+	fromColumn: Fact_Trips.pu_location_id
+	toColumn: Dim_Zone.LocationID
+
+relationship 8c0c962e-9a67-5795-9ba9-9b2f260443ed
+	isActive: false
+	fromColumn: Fact_Trips.do_location_id
+	toColumn: Dim_Zone.LocationID
+
+relationship 301cd67f-aa1b-5f2b-b38d-4356285cc07b
+	fromColumn: Fact_Trips.payment_type
+	toColumn: Dim_Payment.payment_type
+

@@ -1,0 +1,157 @@
+table Fact_Trips
+	lineageTag: 6538b961-fc21-5cdd-b6c8-ddacc5579254
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 094846f0-a98b-5466-a5d0-eaca640be050
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 94df9d15-d107-5375-b705-841077746f64
+		summarizeBy: none
+		sourceColumn: pickup_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_of_day
+		dataType: string
+		lineageTag: ed745ae5-7143-5b48-90ed-d1f185fb7594
+		summarizeBy: none
+		sourceColumn: time_of_day
+		sortByColumn: ordre_moment
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre_moment
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d4c7c9c0-badf-5964-8e95-7a66dce59127
+		summarizeBy: none
+		sourceColumn: ordre_moment
+
+		annotation SummarizationSetBy = Automatic
+
+	column pu_location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 34899923-346f-50d9-81e4-344f717a977b
+		summarizeBy: none
+		sourceColumn: pu_location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column do_location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 022918e2-6e51-5542-9a73-f55642dd673f
+		summarizeBy: none
+		sourceColumn: do_location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d279b6e1-d147-57d3-8fdb-ab985c4f9b75
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column passenger_count
+		dataType: int64
+		formatString: 0
+		lineageTag: b52617e0-aafe-53cf-8212-94cb897d01cc
+		summarizeBy: sum
+		sourceColumn: passenger_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_distance
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d9d47db4-9f4c-523e-9efa-a3a97f4db820
+		summarizeBy: sum
+		sourceColumn: trip_distance
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_duration_min
+		dataType: double
+		formatString: #,0.0
+		lineageTag: c02de01d-06ee-5df6-bde4-f81eac9c063f
+		summarizeBy: sum
+		sourceColumn: trip_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column fare_amount
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 4dfcf2e1-311c-509f-9c13-2b6ee58096c1
+		summarizeBy: sum
+		sourceColumn: fare_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column tip_amount
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: dd87f195-e0cd-5bc7-9ee6-b08880de6360
+		summarizeBy: sum
+		sourceColumn: tip_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column tolls_amount
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 5135dbb0-02f7-5cac-aca7-ac735561b465
+		summarizeBy: sum
+		sourceColumn: tolls_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column cbd_congestion_fee
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 5d1f7c43-3068-572a-b4da-cdc38f904bf6
+		summarizeBy: sum
+		sourceColumn: cbd_congestion_fee
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_amount
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 45e89d71-11f6-57d2-8aa2-04c4e861b3da
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Trips = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadGold("Fact_Trips"),
+				    // trip_id (21,7 M valeurs uniques) et pickup_date (redondante avec date_key) ne sont pas chargées
+				    Colonnes = Table.SelectColumns(Source, {"date_key", "pickup_hour", "time_of_day", "pu_location_id", "do_location_id", "payment_type", "passenger_count", "trip_distance", "trip_duration_min", "fare_amount", "tip_amount", "tolls_amount", "cbd_congestion_fee", "total_amount"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"date_key", Int64.Type}, {"pickup_hour", Int64.Type}, {"time_of_day", type text}, {"pu_location_id", Int64.Type}, {"do_location_id", Int64.Type}, {"payment_type", Int64.Type}, {"passenger_count", Int64.Type}, {"trip_distance", type number}, {"trip_duration_min", type number}, {"fare_amount", Currency.Type}, {"tip_amount", Currency.Type}, {"tolls_amount", Currency.Type}, {"cbd_congestion_fee", Currency.Type}, {"total_amount", Currency.Type}}),
+				    OrdreMoment = Table.AddColumn(Types, "ordre_moment", each if [time_of_day] = "Matin" then 1 else if [time_of_day] = "Après-midi" then 2 else if [time_of_day] = "Soirée" then 3 else 4, Int64.Type)
+				in
+				    OrdreMoment
+
+	annotation PBI_ResultType = Table
+

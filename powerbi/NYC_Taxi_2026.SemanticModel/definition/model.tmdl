@@ -1,0 +1,22 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["GoldPath","fnLoadGold","Fact_Trips","Dim_Date","Dim_Zone","Dim_Payment","_Mesures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Fact_Trips
+ref table Dim_Date
+ref table Dim_Zone
+ref table Dim_Payment
+ref table _Mesures
+
+ref cultureInfo fr-FR
+
