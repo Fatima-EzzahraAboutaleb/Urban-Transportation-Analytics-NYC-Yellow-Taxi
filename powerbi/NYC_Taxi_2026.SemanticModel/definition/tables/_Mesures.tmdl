@@ -1,0 +1,119 @@
+table _Mesures
+	lineageTag: f1896edf-4d4a-52f9-b527-eb39852da77f
+
+	/// Nombre de courses valides (1 ligne de Fact_Trips = 1 course).
+	measure 'Nombre de Courses' = COUNTROWS ( Fact_Trips )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: ba9ee37b-5cb6-5529-b119-3e404b7310bf
+
+	measure 'Passagers Transportés' = SUM ( Fact_Trips[passenger_count] )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 9c2a2dbe-a05d-57e4-8c7d-8be7f2958579
+
+	/// Moyenne journalière du nombre de courses.
+	measure 'Courses par Jour' = AVERAGEX ( VALUES ( Dim_Date[pickup_date] ), [Nombre de Courses] )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: a924b200-8ce6-54b4-9364-c28b24aa271d
+
+	/// Courses comptées par zone de dépose (active la relation inactive do_location_id).
+	measure 'Courses Arrivée' = CALCULATE ( [Nombre de Courses], USERELATIONSHIP ( Dim_Zone[LocationID], Fact_Trips[do_location_id] ) )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 5532c73c-29f0-5414-a094-5cfd539a392f
+
+	measure 'Part Week-end' = DIVIDE ( CALCULATE ( [Nombre de Courses], Dim_Date[is_weekend] = 1 ), [Nombre de Courses] )
+		formatString: 0.0%
+		displayFolder: Volume
+		lineageTag: 4a3a5509-da02-5aa6-bf78-13767170a709
+
+	/// Chiffre d'affaires total (total_amount, toutes taxes et suppléments inclus).
+	measure 'CA Total' = SUM ( Fact_Trips[total_amount] )
+		formatString: \$#,0
+		displayFolder: Revenus
+		lineageTag: c2d96d5e-f799-5625-85c5-5925d728b197
+
+	measure 'Panier Moyen' = DIVIDE ( [CA Total], [Nombre de Courses] )
+		formatString: \$#,0.00
+		displayFolder: Revenus
+		lineageTag: 11178db3-7a44-5367-956d-0a5f37c2504a
+
+	measure 'Revenu par Mile' = DIVIDE ( [CA Total], [Distance Totale] )
+		formatString: \$#,0.00
+		displayFolder: Revenus
+		lineageTag: febe6ef4-fe42-5ead-8c9b-3d2906112ae4
+
+	measure 'CA Mois Précédent' = CALCULATE ( [CA Total], DATEADD ( Dim_Date[pickup_date], -1, MONTH ) )
+		formatString: \$#,0
+		displayFolder: Revenus
+		lineageTag: 058be63b-ea93-5420-9a4a-5d0c69fde155
+
+	/// Variation du CA par rapport au mois précédent.
+	measure 'Évolution CA' = DIVIDE ( [CA Total] - [CA Mois Précédent], [CA Mois Précédent] )
+		formatString: 0.0%
+		displayFolder: Revenus
+		lineageTag: 0d048008-aec9-5415-93a1-3235c408258d
+
+	/// Recettes de la redevance de congestion de Manhattan (CBD).
+	measure 'Péage CBD' = SUM ( Fact_Trips[cbd_congestion_fee] )
+		formatString: \$#,0
+		displayFolder: Revenus
+		lineageTag: bd8f6054-876c-55e3-84d5-c72b3c3d0172
+
+	measure 'Distance Totale' = SUM ( Fact_Trips[trip_distance] )
+		formatString: #,0
+		displayFolder: Trajets
+		lineageTag: f446fed6-acc3-5abb-a404-3909edca36cd
+
+	/// Distance moyenne par course (miles).
+	measure 'Distance Moyenne' = AVERAGE ( Fact_Trips[trip_distance] )
+		formatString: 0.00
+		displayFolder: Trajets
+		lineageTag: e40bc0b1-3cbc-59c2-9b64-4e957e9a1c33
+
+	/// Durée moyenne par course (minutes).
+	measure 'Durée Moyenne' = AVERAGE ( Fact_Trips[trip_duration_min] )
+		formatString: 0.0
+		displayFolder: Trajets
+		lineageTag: 569ccead-a63f-5302-ab21-8b3fdb9ca077
+
+	/// Vitesse moyenne pondérée (mph).
+	measure 'Vitesse Moyenne' = DIVIDE ( [Distance Totale], SUM ( Fact_Trips[trip_duration_min] ) / 60 )
+		formatString: 0.0
+		displayFolder: Trajets
+		lineageTag: fe91561a-1366-5aa0-b876-c691e22ca67c
+
+	/// Pourboires / prix de la course (tous paiements).
+	measure 'Taux de Pourboire' = DIVIDE ( SUM ( Fact_Trips[tip_amount] ), SUM ( Fact_Trips[fare_amount] ) )
+		formatString: 0.0%
+		displayFolder: Pourboires
+		lineageTag: ebb01d37-9f6d-55b5-8e5d-e14a0d8f60be
+
+	/// Taux de pourboire des paiements par carte (seuls pourboires enregistrés par la TLC).
+	measure 'Taux de Pourboire Carte' = CALCULATE ( [Taux de Pourboire], Dim_Payment[payment_type] = 1 )
+		formatString: 0.0%
+		displayFolder: Pourboires
+		lineageTag: 0b7e7b78-40e9-5a9a-8f29-f09c4cf43201
+
+	measure 'Part Paiement Carte' = DIVIDE ( CALCULATE ( [Nombre de Courses], Dim_Payment[payment_type] = 1 ), [Nombre de Courses] )
+		formatString: 0.0%
+		displayFolder: Pourboires
+		lineageTag: 4d500c05-b904-53db-a954-b76ba1c89e88
+
+	column Colonne1
+		dataType: string
+		isHidden
+		lineageTag: 55f100f5-e7e3-52d3-a94a-c41c476b2608
+		summarizeBy: none
+		sourceColumn: Colonne1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Mesures = m
+		mode: import
+		source = #table(type table [Colonne1 = text], {})
+
+	annotation PBI_ResultType = Table
+

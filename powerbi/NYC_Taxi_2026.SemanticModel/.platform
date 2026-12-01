@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NYC_Taxi_2026"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d3463669-160f-4733-9ae7-02d8a2222bcb"
+  }
+}

@@ -1,0 +1,43 @@
+table Dim_Payment
+	lineageTag: a971ca0a-12b6-5930-81cb-0e6ec0928371
+
+	column payment_type
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 140b6271-1650-5fce-ab6d-f1ea12f06bf8
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_label
+		dataType: string
+		isHidden
+		lineageTag: 00812cb4-c66c-57ce-8130-2c24710b0e72
+		summarizeBy: none
+		sourceColumn: payment_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column libelle_paiement
+		dataType: string
+		lineageTag: 9cf63be1-2ce5-5346-ac39-1ae4ffe0c5c6
+		summarizeBy: none
+		sourceColumn: libelle_paiement
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Payment = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadGold("Dim_Payment"),
+				    Types = Table.TransformColumnTypes(Source, {{"payment_type", Int64.Type}, {"payment_label", type text}}),
+				    Libelles = [#"0" = "Flex Fare / Inconnu", #"1" = "Carte bancaire", #"2" = "Espèces", #"3" = "Sans frais", #"4" = "Litige", #"5" = "Inconnu", #"6" = "Course annulée"],
+				    Francais = Table.AddColumn(Types, "libelle_paiement", each Record.FieldOrDefault(Libelles, Text.From([payment_type]), "Autre"), type text)
+				in
+				    Francais
+
+	annotation PBI_ResultType = Table
+
