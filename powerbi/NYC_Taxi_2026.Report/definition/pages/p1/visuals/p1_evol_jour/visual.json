@@ -93,5 +93,51 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "865f4512c914eb159776",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Date"
+              }
+            },
+            "Property": "pickup_date"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "685f92069910d10aadba",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "CA Total"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "205175c5c3998e44aec9",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Nombre de Courses"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }
