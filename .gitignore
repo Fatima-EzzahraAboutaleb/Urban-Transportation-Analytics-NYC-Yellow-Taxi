@@ -1,0 +1,22 @@
+# Environnement Python local
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Données volumineuses (plusieurs centaines de Mo) : régénérées par les notebooks
+data/raw/*.parquet
+spark_data/
+
+# Fichiers temporaires LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Système
+Thumbs.db
+desktop.ini
+.DS_Store
