@@ -13,7 +13,7 @@ Les 22,8 millions de courses de taxis jaunes de New York (janvier à juin 2026) 
 | `notebooks/03_datamart_gold.ipynb` | Schéma en étoile (couche Gold) exporté en Parquet |
 | `powerbi/NYC_Taxi_2026.pbip` | Projet Power BI : modèle, mesures DAX, 4 pages de tableau de bord |
 | `rapport.pdf` | Rapport final du projet |
-| `presentation.pptx` | Présentation de soutenance (24 diapositives, notes d'orateur incluses) |
+| `presentation.pdf` | Présentation de soutenance (24 diapositives) |
 | `spark_data/` (local, non versionné, 1,4 Go) | Couches Raw, Silver et Gold produites par les notebooks |
 
 ## Chiffres clés
